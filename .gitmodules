@@ -1,6 +1,7 @@
 [submodule "3rdparty/RibbonUI"]
 	path = 3rdparty/RibbonUI
-	url = https://github.com/mentalfl0w/RibbonUI.git
+	url = https://github.com/mentalfl0w/RibbonUI
+
 [submodule "3rdparty/qwindowkit"]
 	path = 3rdparty/qwindowkit
-	url = https://github.com/stdware/qwindowkit.git
+	url = https://github.com/stdware/qwindowkit
