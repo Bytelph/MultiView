@@ -4,6 +4,8 @@ import QtQuick.Controls
 import RibbonUI
 import "components"
 
+import com.vtk.example 1.0
+
 RibbonWindow {
     id:root
     width: 1200
@@ -19,7 +21,7 @@ RibbonWindow {
             showBg:false
             iconSource: RibbonIcons.Info
             iconSourceFilled: RibbonIcons_Filled.Info
-            tipText: qsTr("About")
+            tipText: qsTr("关于")
             hoverColor: Qt.rgba(0,0,0, 0.3)
             pressedColor: Qt.rgba(0,0,0, 0.4)
             textColor: titleBar.titleTextColor
@@ -104,9 +106,124 @@ RibbonWindow {
 
     // MainView is behind TabBar
     MainView{
-        pageWidth: (page_slider.value / 100.0) * width
+        id: view
+
+
+
+
+        DynamicSplitView {
+          id: dsv
+          anchors.fill: parent
+          property var focused: null
+          property var stack: []
+          function push(item) {
+            stack.push(item)
+            focused = item
+          }
+          function pop() {
+            if (stack.length > 1) {
+
+              // remove all copies of the item at the top of the stack
+              stack = stack.filter(function(f) { return f !== focused})
+
+              // remove all duplicate runs of identical items in the stack
+              stack = stack.filter(function(item, pos, ary) { return !pos || item !== ary[pos - 1];});
+
+              // the new focused element is now at the top of the stack
+              focused = stack.length>0 ? stack[stack.length -1]: null
+            }
+          }
+          itemDelegate: DynamicSplitView.ItemDelegate
+          {
+            id: item
+
+            Rectangle {
+              border {
+                id: border
+                width: 4
+                color: dsv.focused === item ? "goldenrod" : "steelblue"
+              }
+              radius: 4
+              color: "magenta"
+              anchors.fill: parent
+
+              MyVtkItem {
+                anchors.fill: parent
+                anchors.margins: border.width
+                source: sources.currentText
+                onClicked: {
+                  if (dsv.focused != item)
+                    dsv.push(item)
+                }
+              }
+            }
+
+            Component.onCompleted: {
+              dsv.push(item)
+            }
+          }
+        }
+
+        Rectangle {
+            id: tools
+            anchors{
+                left: parent.left
+                right: parent.right
+                top: parent.top
+            }
+            width: 20
+            RowLayout {
+
+              RowLayout {
+                spacing: 1
+                Button {
+                  id: btn1
+                  text: "Split Horizontal"
+                  rightPadding: 8
+                  onClicked: dsv.focused.split(Qt.Horizontal)
+                }
+                Button {
+                  id: btn2
+                  text: "Split Vertical"
+                  onClicked: dsv.focused.split(Qt.Vertical)
+                }
+                Button {
+                  id: btn3
+                  text: "UnSplit"
+                  onClicked: dsv.focused.unsplit(), dsv.pop()
+                }
+                Component.onCompleted: {
+                  let width = Math.max(btn1.width, btn2.width, btn3.width)
+                  btn1.Layout.preferredWidth = width
+                  btn2.Layout.preferredWidth = width
+                  btn3.Layout.preferredWidth = width
+                }
+              }
+              Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+              }
+              Rectangle {
+                color: "black"
+                Layout.preferredWidth: 1
+                Layout.fillHeight: true
+              }
+              Text {
+                Layout.leftMargin: 10
+                text: "vtkSource:"
+              }
+              ComboBox {
+                id: sources
+                Layout.fillHeight: true
+                Layout.preferredWidth: childrenRect.width
+                model: presenter.sources
+              }
+            }
+        }
     }
 
+
+        ///////////////////////////////////////
 
     // Due to `page_slider`, BottomBar doesn't write as a unique component file
     RibbonBottomBar{
@@ -128,7 +245,7 @@ RibbonWindow {
                 value: 70
             }
             RibbonButton{
-                text:"Test Button 2"
+                text:"按钮2"
                 showBg:false
                 adaptHeight:true
                 iconSource: RibbonIcons.EmojiSmileSlight
@@ -139,7 +256,7 @@ RibbonWindow {
             adaptHeight:true
             iconSource: RibbonIcons.EmojiSmileSlight
             checkable: true
-            tipText: "Test Button 3"
+            tipText: "按钮3"
         }
     }
 
@@ -147,7 +264,7 @@ RibbonWindow {
         id: tour
         targetList: [
             {
-                title: qsTr("Tab Bar"),
+                title: qsTr("标签栏"),
                 text: qsTr("A tab bar for window, let user choose the controllers."),
                 target: tab_bar,
                 enter_func: ()=>{
@@ -156,7 +273,7 @@ RibbonWindow {
                 }
             },
             {
-                title: qsTr("Bottom Bar"),
+                title: qsTr("状态栏"),
                 text: qsTr("A bottom bar for window."),
                 target: bottom_bar
             }
@@ -174,42 +291,42 @@ RibbonWindow {
         blurTarget: root.windowItems
         radius: borderRadius
         RibbonBackStageMenuItem{
-            menuText: "Home"
+            menuText: "主页"
             menuIcon: RibbonIcons.Home
             type: RibbonBackStageView.MenuItemLocation.Head
             sourceComponent: t_content
             sourceArgs:{'pageName':"Home"}
         }
         RibbonBackStageMenuItem{
-            menuText: "File"
+            menuText: "文件"
             menuIcon: RibbonIcons.Document
             type: RibbonBackStageView.MenuItemLocation.Head
             sourceComponent: t_content
             sourceArgs:{'pageName':"File"}
         }
         RibbonBackStageMenuItem{
-            menuText: "Search"
+            menuText: "搜索"
             menuIcon: RibbonIcons.Search
             type: RibbonBackStageView.MenuItemLocation.Body
             sourceComponent: t_content
             sourceArgs:{'pageName':"Search"}
         }
         RibbonBackStageMenuItem{
-            menuText: "Account"
+            menuText: "账号"
             menuIcon: RibbonIcons.PersonAccounts
             type: RibbonBackStageView.MenuItemLocation.Tail
             clickOnly: true
             clickFunc: ()=>console.log("Menu Account clicked")
         }
         RibbonBackStageMenuItem{
-            menuText: "About"
+            menuText: "关于"
             menuIcon: RibbonIcons.Info
             type: RibbonBackStageView.MenuItemLocation.Tail
             clickOnly: true
             clickFunc: ()=>root.showWindow(Qt.resolvedUrl("about.qml"))
         }
         RibbonBackStageMenuItem{
-            menuText: "Settings"
+            menuText: "设置"
             menuIcon: RibbonIcons.Settings
             type: RibbonBackStageView.MenuItemLocation.Tail
             sourceUrl: Qt.resolvedUrl("pages/SettingsMenuPage.qml")

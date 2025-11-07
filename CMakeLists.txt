@@ -43,9 +43,20 @@ set(PROJECT_BUNDLE_NAME MultiView) # Edit the executable file name here
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Quick REQUIRED) # Find your needed packages
 
-set(sources_files source/main.cpp) # Add your source files here, list all source files is RECOMMEND because it's more clear for maintenance
-set(qml_files template.qml about.qml components/TabBar.qml
-    components/MainView.qml pages/SettingsMenuPage.qml
+find_package(VTK COMPONENTS REQUIRED)
+
+set(sources_files
+    source/main.cpp
+
+) # Add your source files here, list all source files is RECOMMEND because it's more clear for maintenance
+
+set(qml_files
+    template.qml
+    about.qml
+    DynamicSplitView.qml
+    components/TabBar.qml
+    components/MainView.qml
+    pages/SettingsMenuPage.qml
 ) # Add your QML files here
 set(qml_prefix "qml/Qt${QT_VERSION_MAJOR}/")
 list(TRANSFORM qml_files PREPEND ${qml_prefix})
@@ -110,6 +121,7 @@ endif()
 if (${QT_VERSION_MAJOR} LESS 6)
     include(Qt5QMLPlugin)
 endif()
+
 qt_add_qml_module(${PROJECT_NAME}
     URI ${PROJECT_NAME}
     VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
@@ -159,7 +171,9 @@ endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt::Quick
     RibbonUI
+    ${VTK_LIBRARIES}
 )
+vtk_module_autoinit( TARGETS ${PROJECT_NAME} MODULES ${VTK_LIBRARIES} )
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:QT_QML_DEBUG>)
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -168,4 +182,11 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${PROJECT_SOURCE_DIR}/include
 ) # add `include` dir to include path
+
+
+message (STATUS "VTK_VERSION: ${VTK_VERSION}")
+message (STATUS "VTK_DIR: ${VTK_DIR}")
+message (STATUS "QT_VERSION: Qt${QT_VERSION_MAJOR}")
+message (STATUS "QT_DIR: ${QT_DIR}")
+message (STATUS "QT_TOP: ${QT_TOP}")
 

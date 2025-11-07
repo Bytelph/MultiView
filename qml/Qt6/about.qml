@@ -8,7 +8,7 @@ RibbonWindow {
     width: Math.max(content.width, content.height + titleBar.height, titleBar.minimumWidth) + content.anchors.margins * 2
     minimumWidth: titleBar.minimumWidth
     minimumHeight: content.height + titleBar.height + content.anchors.margins * 2
-    title: qsTr("About")
+    title: qsTr("关于")
     titleBar.showDarkmodeBtn: false
     titleBar.showStyleSwitch: false
     windowStatus: RibbonWindow.Status.SingleInstance
